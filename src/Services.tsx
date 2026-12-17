@@ -38,7 +38,8 @@ export function Investigations({ services, inspect, selected }: Props) {
   }
   return <section aria-label="Priority investigations" className="grid gap-3">
     {alerts.map(row => {
-      const { previous, recent, reliability, latency, elevatedDays } = row.comparison!;
+      const { previous, recent, reliability, latency, elevatedDays, excessErrors } = row.comparison!;
+      const estimated = Math.round(excessErrors);
       const focused = selected === row.service;
       return <article key={row.service} className={`investigation level-${row.severity}`}>
         <span className="warning-icon"><Icon name="alert" size={21} /></span>
@@ -54,6 +55,10 @@ export function Investigations({ services, inspect, selected }: Props) {
             {reliability === null && <span>Insufficient error data</span>}
             {latency === null && <span>Insufficient latency data</span>}
           </div>
+          {reliability && estimated > 0 && <p className="mb-1">
+            <strong className="text-slate-800">Estimated additional failures · {number(estimated)}</strong>
+            {" "}The baseline applies the previous week’s error rate to recent traffic.
+          </p>}
           <p>{reliability && `Errors were elevated on ${elevatedDays} of ${RULES.windowDays} days. `}
             {reliability && latency ? "Review recent deployments, error logs and slow dependency calls." :
               reliability ? "Compare error logs with recent deployments." : "Inspect slow traces and dependency timings."}</p>
