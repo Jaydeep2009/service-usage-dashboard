@@ -17,6 +17,29 @@ function check(rows: unknown[], range = filters) {
   return investigate(selectUsage(cleanData(rows), range).summaries, range);
 }
 
+// One failure in a trillion requests moves the rate by 0.0000000001 points.
+it.each([
+  [1_000_000_000, 3_000_000_000],   // 0.1% to 0.3% (absolute)
+  [4_000_000_000, 6_000_000_000],   // 0.4% to 0.6% (absolute)
+  [12_000_000_000, 15_000_000_000], // 1.2% to 1.5% (relative)
+])("checks both daily and weekly boundaries from %i to %i failures", (before, limit) => {
+  for (const offset of [-1, 0, 1]) {
+    const rows = series("proxy", 1_000_000_000_000, limit + offset, 100)
+      .map((row, i) => i < 7 ? { ...row, errors: before } : row);
+    expect(check(rows)[0]?.comparison).toMatchObject({
+      reliability: offset >= 0, elevatedDays: offset >= 0 ? 7 : 0,
+    });
+  }
+});
+
+it.each([[100, 150], [300, 390]])("checks latency boundaries from %i to %i ms", (before, limit) => {
+  for (const offset of [-1e-8, 0, 1e-8]) {
+    const rows = series("proxy", 1000, 0, limit + offset)
+      .map((row, i) => i < 7 ? { ...row, p95_ms: before } : row);
+    expect(check(rows)[0]?.comparison?.latency).toBe(offset >= 0);
+  }
+});
+
 it("detects rising errors from zero without latency data", () => {
   const rows = series("one").map(row => ({ ...row, p95_ms: null }));
   expect(check(rows)[0]?.comparison).toMatchObject({ reliability: true, latency: null, excessErrors: 70 });

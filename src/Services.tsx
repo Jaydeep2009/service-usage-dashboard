@@ -9,12 +9,14 @@ type Props = {
   selected: string;
 };
 
+const noAlert = "No sustained deterioration detected.";
+
 function status(row: Service) {
   if (row.severity === 2) return "High priority";
   if (row.comparison?.reliability) return "Rising errors";
   if (row.comparison?.latency) return "Rising latency";
   if (row.comparison?.reliability == null || row.comparison.latency == null) return "Insufficient data";
-  return "No deterioration detected";
+  return noAlert;
 }
 
 export function Investigations({ services, inspect, selected }: Props) {
@@ -26,10 +28,11 @@ export function Investigations({ services, inspect, selected }: Props) {
     return <section className="card notice flex items-center gap-3" aria-label="Investigation status">
       <Icon name="info" size={20} />
       <div>
-        <h2>{insufficient ? "Insufficient data for comparison" : "No deterioration detected"}</h2>
+        <h2>{insufficient ? "Insufficient data for comparison" : noAlert}</h2>
         <p>{!first ? `Select at least ${2 * RULES.windowDays} days to compare two full weeks.` :
           `${period(first.recent.range)} compared with ${period(first.previous.range)}.`}
           {first && incomplete.length > 0 && " Some metrics lack sufficient daily observations."}</p>
+        {!insufficient && <p>Recent spikes may not yet meet the weekly comparison criteria.</p>}
       </div>
     </section>;
   }

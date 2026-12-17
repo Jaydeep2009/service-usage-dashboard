@@ -32,7 +32,10 @@ function week(rows: Observation[], dates: string[]) {
 // only the absolute increase, so no relative division is necessary.
 function increased(before: number | null, after: number | null, floor: number, relative: number) {
   if (before === null || after === null) return null;
-  return after >= before + Math.max(floor, before * relative);
+  const threshold = before + Math.max(floor, before * relative);
+  // Allow only roundoff from the rate calculation and threshold arithmetic.
+  const tolerance = 4 * Number.EPSILON * threshold;
+  return after >= threshold - tolerance;
 }
 
 function compare(rows: Observation[], dates: string[]) {
