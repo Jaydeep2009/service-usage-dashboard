@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
+import { coverage } from "../shared/calendar.ts";
 import type {
-  DateRange, Observation, QualityIssue, QuarantinedRow, ServiceDay, UsageReport,
+  Observation, QualityIssue, QuarantinedRow, UsageReport,
 } from "../shared/usage.ts";
 
 type Row = Record<string, unknown>;
@@ -20,28 +21,6 @@ function validDate(value: unknown): value is string {
 
 function nonnegative(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0;
-}
-
-// Coverage counts service-days, even if a service eventually spans multiple regions.
-function coverage(data: Observation[], services: string[], range: DateRange | null) {
-  const observed = new Set(data.map(row => JSON.stringify([row.service, row.date])));
-  const missingServiceDays: ServiceDay[] = [];
-  if (range) {
-    const day = new Date(range.from);
-    const end = Date.parse(range.to);
-    while (day.getTime() <= end) {
-      const date = day.toISOString().slice(0, 10);
-      for (const service of services) {
-        if (!observed.has(JSON.stringify([service, date]))) missingServiceDays.push({ service, date });
-      }
-      day.setUTCDate(day.getUTCDate() + 1);
-    }
-  }
-  return {
-    expectedServiceDays: observed.size + missingServiceDays.length,
-    observedServiceDays: observed.size,
-    missingServiceDays,
-  };
 }
 
 // One observation is expected per normalized service, region and calendar day.
