@@ -18,7 +18,8 @@ button, summary, .control, .brand, .dataset, .brand span, .metric-icon, h2, .war
 }
 button:hover, summary:hover { color: var(--blue); }
 :focus-visible, .control:focus-within { outline: 3px solid #76a9fa; outline-offset: 2px; }
-input:focus, select:focus, #overview:focus { outline: none; }
+.control input:focus, .control select:focus, #overview:focus { outline: none; }
+.mobile-sort select:focus-visible { outline-color: var(--blue); }
 svg { flex-shrink: 0; }
 .wrap { width: min(1280px, 92%); margin-inline: auto; }
 header { background: #101e35; color: white; }
@@ -95,7 +96,7 @@ tr > :last-child { text-align: left; }
 th[aria-sort="none"] svg { color: #8898ad; }
 tbody tr:hover { background: #f7faff; }
 tbody button { color: var(--blue); }
-.level-0 { font-weight: 450; color: var(--muted); padding: 0; }
+.level-0 { font-weight: 450; color: var(--muted); padding: 0; white-space: normal; }
 .table-note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 13px 21px; color: var(--muted); font-size: 12px; }
 .table-note summary, .quality-body summary { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
 .table-note details[open] { width: 100%; }

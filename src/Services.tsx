@@ -113,8 +113,12 @@ export function Services({ services, inspect, selected }: Props) {
             </button>
           </th>)}</tr></thead>
         <tbody>{sorted.map(row => <tr key={row.service}>
-          <th scope="row">{selected ? row.service :
-            <button onClick={() => inspect(row.service)}>{row.service} <Icon name="right" size={14} /></button>}</th>
+          <th scope="row">
+            {selected ? row.service :
+              <button onClick={() => inspect(row.service)}>{row.service} <Icon name="right" size={14} /></button>}
+            {row.days < row.expectedDays &&
+              <span className="block text-xs font-medium text-amber-800">{row.days}/{row.expectedDays} days observed</span>}
+          </th>
           <td data-label="Requests">{row.days ? number(row.requests) : "—"}</td>
           <td data-label="Failed requests">{row.days ? number(row.errors) : "—"}</td>
           <td data-label="Error rate">{pct(row.errorRate)}</td>
@@ -125,7 +129,7 @@ export function Services({ services, inspect, selected }: Props) {
       </table>
     </div>
     <div className="table-note">
-      {detail && <p>{detail.observations[0]?.region} · {detail.days} days observed · {detail.latencyCount} latency reports · {detail.costCount} cost reports</p>}
+      {detail && <p>{detail.regions.join(", ")} · {detail.days} days observed · {detail.latencyCount} latency reports · {detail.costCount} cost reports</p>}
       {services.some(row => Math.min(row.costCount, row.latencyCount) < row.observations.length)
         && <p>* Based on available measurements only.</p>}
       <details>

@@ -46,6 +46,7 @@ export function selectUsage({ data, meta }: UsageReport, filters: Filters) {
   const matches = (date: string, service: string) =>
     date >= filters.from && date <= filters.to && services.includes(service);
   const rows = data.filter(row => matches(row.date, row.service));
+  const trend = dailyTrend(rows, filters, services.length);
   const inSelection = ({ original }: { original: unknown }) => {
     if (!original || typeof original !== "object") return false;
     const { date, service } = original as Record<string, unknown>;
@@ -56,7 +57,7 @@ export function selectUsage({ data, meta }: UsageReport, filters: Filters) {
   return {
     rows,
     totals: aggregate(rows),
-    trend: dailyTrend(rows, filters, services.length),
+    trend,
     coverage: coverage(rows, services, filters),
     issues: meta.quality.issues.filter(inSelection),
     quarantined: meta.quality.quarantined.filter(inSelection),
@@ -65,6 +66,8 @@ export function selectUsage({ data, meta }: UsageReport, filters: Filters) {
       return {
         service, observations,
         days: new Set(observations.map(row => row.date)).size,
+        expectedDays: trend.length,
+        regions: [...new Set(observations.map(row => row.region))].sort(),
         ...aggregate(observations),
       };
     }),
