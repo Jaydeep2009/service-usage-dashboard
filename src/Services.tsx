@@ -55,9 +55,9 @@ export function Investigations({ services, inspect, selected }: Props) {
             {reliability === null && <span>Insufficient error data</span>}
             {latency === null && <span>Insufficient latency data</span>}
           </div>
-          {reliability && estimated > 0 && <p className="mb-1">
+          {reliability && estimated > 0 && <p className="mb-1 flex flex-wrap gap-x-3">
             <strong className="text-slate-800">Estimated additional failures · {number(estimated)}</strong>
-            {" "}The baseline applies the previous week’s error rate to recent traffic.
+            <span>The baseline applies the previous week’s error rate to recent traffic.</span>
           </p>}
           <p>{reliability && `Errors were elevated on ${elevatedDays} of ${RULES.windowDays} days. `}
             {reliability && latency ? "Review recent deployments, error logs and slow dependency calls." :
