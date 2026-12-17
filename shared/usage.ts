@@ -16,20 +16,22 @@ export interface DateRange {
   to: string;
 }
 
+export const issueKinds = [
+  "exact-duplicate", "equivalent-duplicate", "normalized-service",
+  "missing-latency", "invalid-latency", "ambiguous-cost", "invalid-cost",
+] as const;
+
+export const quarantineReasons = [
+  "invalid-identity", "invalid-requests", "invalid-errors", "conflicting-identity",
+] as const;
+
 export interface QualityIssue {
-  kind:
-    | "exact-duplicate"
-    | "equivalent-duplicate"
-    | "normalized-service"
-    | "missing-latency"
-    | "invalid-latency"
-    | "ambiguous-cost"
-    | "invalid-cost";
+  kind: typeof issueKinds[number];
   original: unknown;
 }
 
 export interface QuarantinedRow {
-  reason: "invalid-identity" | "invalid-requests" | "invalid-errors" | "conflicting-identity";
+  reason: typeof quarantineReasons[number];
   original: unknown;
 }
 

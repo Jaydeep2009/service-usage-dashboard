@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { UsageReport } from "../shared/usage.ts";
 import { Header, Dashboard } from "./Dashboard.tsx";
+import { isUsageReport } from "./lib/validateReport.ts";
 import "./index.css";
 
 function App() {
@@ -15,7 +16,10 @@ function App() {
         if (!response.ok) throw new Error(response.statusText);
         return response.json();
       })
-      .then((result: UsageReport) => setReport(result))
+      .then((result: unknown) => {
+        if (!isUsageReport(result)) throw new Error("Invalid usage report");
+        setReport(result);
+      })
       .catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => controller.abort();
   }, [attempt]);

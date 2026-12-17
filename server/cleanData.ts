@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { coverage } from "../shared/calendar.ts";
+import { coverage, validDate } from "../shared/calendar.ts";
 import type {
   Observation, QualityIssue, QuarantinedRow, UsageReport,
 } from "../shared/usage.ts";
@@ -11,12 +11,6 @@ type Candidate = Omit<Observation, "p95_ms" | "cost_usd"> & {
 
 function isRow(value: unknown): value is Row {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function validDate(value: unknown): value is string {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(value);
-  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
 function nonnegative(value: unknown): value is number {
